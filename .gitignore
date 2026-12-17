@@ -1,0 +1,17 @@
+bin/
+obj/
+.vs/
+.vscode/
+artifacts/
+publish/
+engine/*.exe
+engine/*.dll
+*.user
+*.suo
+works.json
+destination.txt
+retry-after.txt
+*.tmp
+*.bak
+*.log
+__pycache__/

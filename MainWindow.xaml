@@ -1,0 +1,115 @@
+<Window x:Class="Organizer.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Icon="pack://application:,,,/organizer.ico"
+ Title="DLsite Organizer" Width="930" Height="630" MinWidth="780" MinHeight="540" WindowStartupLocation="CenterScreen" Background="White" Foreground="#19292B" FontFamily="Microsoft YaHei UI" FontSize="14" UseLayoutRounding="True" AllowDrop="True" Drop="Dropped" DragOver="Dragging" Closing="ClosingWindow" PreviewKeyDown="Shortcuts">
+ <Window.Resources><ResourceDictionary Source="Theme.xaml"/></Window.Resources>
+ <Grid Margin="28,21,28,20">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel Margin="0,0,0,20">
+   <Button DockPanel.Dock="Right" Name="CacheButton" Tag="{StaticResource cache}" Style="{StaticResource quiet}" Content="缓存管理" Click="CacheClick"/>
+   <StackPanel DockPanel.Dock="Right" Name="LookupBar" Orientation="Horizontal" Margin="8,0,10,0">
+    <Grid Width="202" Height="36">
+     <TextBox Name="LookupInput" FontFamily="Segoe UI, Microsoft YaHei UI" Padding="10,6" VerticalContentAlignment="Center" MaxLength="40" AllowDrop="False" KeyDown="LookupKey" TextChanged="LookupChanged" AutomationProperties.Name="查询 RJ 编号"/>
+     <TextBlock Name="LookupHint" Style="{StaticResource small}" IsHitTestVisible="False" Margin="11,0" Text="输入 RJ 编号，如 RJ01760920"/>
+    </Grid>
+    <Button Tag="{StaticResource search}" Margin="7,0,0,0" Content="查询" Click="LookupClick" ToolTip="优先读取本地缓存，按 Enter 查询"/>
+   </StackPanel>
+   <Border x:Name="Logo" Width="36" Height="36" Background="{StaticResource accent}" CornerRadius="10" Margin="0,0,11,0">
+    <Viewbox Width="26" Height="26"><Canvas Width="24" Height="24"><Path Data="{StaticResource archive}" Stroke="White" Style="{StaticResource lineIcon}"/></Canvas></Viewbox>
+   </Border>
+   <StackPanel Orientation="Horizontal">
+    <TextBlock Text="DLsite Organizer" FontFamily="Segoe UI" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center"/>
+    <Button Style="{StaticResource quiet}" Tag="{StaticResource info}" Foreground="{StaticResource accent}"
+            Padding="6,0,0,0" Height="30" Margin="3,3,0,0" ToolTip="关于软件与作者" AutomationProperties.Name="关于软件与作者" Click="AboutClick"/>
+   </StackPanel>
+  </DockPanel>
+  <Border Name="LookupPanel" Grid.Row="4" Margin="0,12,0,0" Visibility="Collapsed">
+   <DockPanel>
+    <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Orientation="Horizontal" Margin="12,0,0,0">
+     <Button Name="ForceLookup" Tag="{StaticResource refresh}" Style="{StaticResource quiet}" Content="重新查询" ToolTip="跳过缓存，重新查询官网" Click="ForceLookupClick" Margin="0,0,8,0"/>
+     <Button Name="CopyPath" Tag="{StaticResource copy}" Content="复制路径" Click="CopyLookupPath"/>
+     <Button Tag="{StaticResource close}" Style="{StaticResource quiet}" Padding="6,0,0,0" Margin="6,0,0,0" Click="HideLookup" ToolTip="收起查询结果" AutomationProperties.Name="收起查询结果"/>
+    </StackPanel>
+    <StackPanel VerticalAlignment="Center">
+     <TextBlock Name="LookupPath" TextTrimming="CharacterEllipsis"/>
+     <TextBlock Name="LookupInfo" Margin="0,4,0,0" Style="{StaticResource small}" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"/>
+    </StackPanel>
+   </DockPanel>
+  </Border>
+  <DockPanel Grid.Row="1" Margin="0,0,0,23">
+   <TextBlock Text="解压到" Margin="0,0,15,0" VerticalAlignment="Center" FontWeight="SemiBold"/>
+   <Button DockPanel.Dock="Right" Name="Choose" Content="选择目录" Tag="{StaticResource folder}" Click="PickRoot" Margin="10,0,0,0" Height="38"/>
+   <Border Background="{StaticResource soft}" Padding="13,0" CornerRadius="7">
+    <TextBlock Name="Destination" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontFamily="Segoe UI, Microsoft YaHei UI" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"/>
+   </Border>
+  </DockPanel>
+  <DockPanel Grid.Row="2" Margin="0,0,0,12">
+   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Name="Actions">
+    <Button x:Name="Clear" Content="清空" Tag="{StaticResource trash}" Style="{StaticResource quiet}" Click="ClearClick" Margin="0,0,8,0"/>
+    <Button Content="添加文件夹" Tag="{StaticResource folder}" Click="PickFolder" Margin="0,0,8,0"/>
+    <Button x:Name="AddPackages" Content="添加压缩包" Tag="{StaticResource plus}" Click="PickFiles"/>
+   </StackPanel>
+   <StackPanel Orientation="Horizontal">
+    <TextBlock Text="归档队列" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center"/>
+    <TextBlock Name="Count" Margin="9,0,0,0" Style="{StaticResource small}"/>
+   </StackPanel>
+  </DockPanel>
+  <DataGrid Name="Table" Grid.Row="3" PreviewMouseDown="ReturnToRow" SelectionChanged="SelectRow" SelectionMode="Single" AutoGenerateColumns="False" MouseDoubleClick="DoubleClick">
+   <DataGrid.RowStyle><Style TargetType="DataGridRow" BasedOn="{StaticResource {x:Type DataGridRow}}"><Setter Property="ToolTip" Value="{Binding Hint}"/></Style></DataGrid.RowStyle>
+   <DataGrid.ContextMenu>
+    <ContextMenu Style="{StaticResource actionMenu}">
+     <MenuItem Header="编辑归档信息" Style="{StaticResource actionItem}" Tag="{StaticResource edit}" Click="EditClick"/>
+     <MenuItem Header="重新查询官网" Style="{StaticResource actionItem}" Tag="{StaticResource refresh}" Click="RefreshClick"/>
+     <Separator><Separator.Template><ControlTemplate TargetType="Separator"><Border Height="1" Background="{StaticResource line}" Margin="9,4"/></ControlTemplate></Separator.Template></Separator>
+     <MenuItem Header="移出队列" Style="{StaticResource actionItem}" Tag="{StaticResource close}" Click="RemoveClick"/>
+    </ContextMenu>
+   </DataGrid.ContextMenu>
+   <DataGrid.Columns>
+    <DataGridTextColumn Header="压缩包" Binding="{Binding Name}" Width="1.25*"/>
+    <DataGridTextColumn Header="作品名称" Binding="{Binding Title}" Width="1.4*"/>
+    <DataGridTextColumn Header="社团" Binding="{Binding Circle}" Width="*"/>
+    <DataGridTextColumn Header="分类" Binding="{Binding Kind}" Width="90"/>
+    <DataGridTextColumn Header="状态" Binding="{Binding State}" Width="1.2*"/>
+   </DataGrid.Columns>
+  </DataGrid>
+  <Border Name="Empty" Grid.Row="3" Background="#FAFCFC" CornerRadius="10" MouseLeftButtonUp="PickFiles" Cursor="Hand">
+   <Grid>
+    <Rectangle RadiusX="10" RadiusY="10" Stroke="#BACCCA" StrokeThickness="1.3" StrokeDashArray="5 4"/>
+    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+     <Viewbox Width="48" Height="48"><Canvas Width="24" Height="24"><Path Style="{StaticResource lineIcon}" StrokeThickness="1.45" Data="{StaticResource archive}" Stroke="{StaticResource accent}"/></Canvas></Viewbox>
+     <TextBlock Text="拖入压缩包或文件夹" HorizontalAlignment="Center" FontSize="17" FontWeight="SemiBold" Margin="0,13,0,7"/>
+     <TextBlock Style="{StaticResource small}" Text="支持 ZIP、RAR、7Z 及分卷，文件名需包含 RJ 编号" HorizontalAlignment="Center"/>
+    </StackPanel>
+   </Grid>
+  </Border>
+  <DockPanel Grid.Row="4" Name="Details" Margin="0,12,0,0">
+   <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Name="RowActions">
+    <Button Content="重新查询" Tag="{StaticResource refresh}" Click="RefreshClick" Margin="8,0" Style="{StaticResource quiet}"/>
+    <Button Content="编辑信息" Tag="{StaticResource edit}" Click="EditClick"/>
+   </StackPanel>
+   <StackPanel VerticalAlignment="Center">
+    <TextBlock Name="Preview" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"/>
+    <TextBlock Style="{StaticResource small}" Name="Detail" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}" Margin="0,4,0,0"/>
+   </StackPanel>
+  </DockPanel>
+  <StackPanel Grid.Row="5">
+   <ProgressBar Name="Progress" Foreground="{StaticResource accent}" Background="{StaticResource soft}" Height="3" BorderThickness="0" Margin="0,13,0,0"/>
+   <DockPanel Margin="0,18,0,0">
+    <Button Name="Start" Content="开始解压" Tag="{StaticResource archive}" Style="{StaticResource primary}" DockPanel.Dock="Right" Height="40" MinWidth="132" FontSize="14" Click="StartClick" IsEnabled="False"/>
+    <Button Name="Cancel" Content="取消" Tag="{StaticResource close}" DockPanel.Dock="Right" Click="CancelClick" Margin="0,0,10,0" Visibility="Collapsed"/>
+    <CheckBox Name="Recycle" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0,20,0" FontSize="13" Content="解压成功后回收单卷源文件" ToolTip="默认保留源文件，分卷始终保留。" Cursor="Hand">
+     <CheckBox.Template><ControlTemplate TargetType="CheckBox"><StackPanel Orientation="Horizontal">
+      <Border Name="Box" Background="White" BorderBrush="#97ABAC" BorderThickness="1" Width="16" Height="16" CornerRadius="4" Margin="0,0,7,0">
+       <Viewbox><Canvas Width="24" Height="24"><Path Style="{StaticResource lineIcon}" Data="{StaticResource tick}" Stroke="White" StrokeThickness="3"/></Canvas></Viewbox>
+      </Border><ContentPresenter VerticalAlignment="Center"/>
+     </StackPanel>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsChecked" Value="True"><Setter TargetName="Box" Property="Background" Value="{StaticResource accent}"/><Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource accent}"/></Trigger>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource accent}"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".5"/></Trigger>
+     </ControlTemplate.Triggers></ControlTemplate></CheckBox.Template>
+    </CheckBox>
+    <TextBlock Name="Status" Style="{StaticResource small}" Text="首次查询会向 DLsite 发送作品编号" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"/>
+   </DockPanel>
+  </StackPanel>
+ </Grid>
+</Window>

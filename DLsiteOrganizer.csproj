@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+ <PropertyGroup>
+  <DefaultItemExcludes>$(DefaultItemExcludes);artifacts/**</DefaultItemExcludes>
+  <OutputType>WinExe</OutputType><TargetFramework>net8.0-windows</TargetFramework>
+  <UseWPF>true</UseWPF><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+  <RuntimeIdentifier>win-x64</RuntimeIdentifier><SelfContained>false</SelfContained>
+  <PublishSingleFile>true</PublishSingleFile><EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>
+  <RollForward>LatestMajor</RollForward><DebugType>none</DebugType>
+  <ApplicationIcon>organizer.ico</ApplicationIcon><Version>1.4.0</Version>
+  <Authors>Shigz007</Authors>
+  <RepositoryUrl>https://github.com/Shigz007/DLsiteOrganizer</RepositoryUrl>
+ </PropertyGroup>
+ <ItemGroup>
+  <Resource Include="organizer.ico" />
+  <Resource Include="avatar.jpg" />
+  <EmbeddedResource Include="engine\7z.exe;engine\7z.dll;engine\License.txt" LogicalName="%(Filename)%(Extension)" />
+ </ItemGroup>
+</Project>
