@@ -1,12 +1,14 @@
 # DLsite Organizer
 
-**简体中文** | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [English](README.en.md) | [한국어](README.ko.md)
+**简体中文** | [繁體中文](docs/README.zh-TW.md) | [日本語](docs/README.ja.md) | [English](docs/README.en.md) | [한국어](docs/README.ko.md)
 
 一个自动查询、解压并还原 DLsite Nest 目录结构的作品整理工具。
 
 用 Nest 下载时，它会按「分类 → 社团名 → 作品名」把文件夹建好；但自己从网页下载，拿到的往往是一堆像 `RJ01169914.zip` 这样的压缩包，每次都要挨个查名字、建文件夹，挺麻烦的，所以就做了这个小工具。
 
 > 这是个人开发的**非官方工具**，与 DLsite 官方没有隶属关系。它只整理本地文件，不会修改 Nest 程序或数据库。
+
+[使用说明](docs/使用说明.md)
 
 ![主界面](docs/main.png)
 
@@ -31,7 +33,9 @@
 
 如果只是想查一下作品名，在右上角输入 `RJ01169914` 按回车即可；输入 `RJ01499436_trial` 还可以查看游戏体验版的预计路径。直接查询和拖入文件共用同一份本地缓存。
 
-## 常见问题
+<details>
+
+<summary>常见问题</summary>
 
 * **解压完，Nest 里会显示「已下载」吗？**
   不会。Organizer 只还原文件夹结构，不会往 Nest 写入下载记录。
@@ -45,7 +49,9 @@
 * **首卷是 EXE 怎么办？**
   把 `RJ编号.part1.exe` 和后面的 `.part2.rar` 等分卷放在一起即可。程序会直接交给 7-Zip 读取，不会执行 EXE，但仍建议只处理可信来源的文件。
 
-> 更多细节（缺卷处理、限流、缓存位置、回收源文件等）见 [使用说明](docs/使用说明.md)。点击标题旁的 ⓘ 可查看 [作者介绍](docs/about.png) 和项目链接。
+</details>
+
+更多细节（缺卷处理、限流、缓存位置、回收源文件等）见 [使用说明](docs/使用说明.md)。点击标题旁的 ⓘ 可查看 [作者介绍](docs/about.png) 和项目链接。
 
 ## 自己编译
 
@@ -65,3 +71,7 @@ pwsh -File ./build.ps1 -UI    # 核心测试 + 桌面界面测试（需交互式
 ```
 
 测试脚本会从 libarchive 获取固定版本的 RAR 样本并校验哈希，全程使用临时目录和模拟数据，不会改动你的本地文件。GitHub Actions 的 [Windows 构建](https://github.com/Shigz007/DLsiteOrganizer/actions/workflows/windows.yml) 会自动执行核心测试，并在 Artifacts 中提供构建产物。
+
+## 仓库目录
+
+应用源码在 [src](src)，测试在 [tests](tests)，文档和截图在 [docs](docs)。

@@ -2,6 +2,7 @@ param([switch]$Test, [switch]$UI)
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
+    $project = Join-Path $PSScriptRoot 'src/DLsiteOrganizer.csproj'
     $tools = Join-Path $PSScriptRoot 'artifacts/tools'
     New-Item $tools -ItemType Directory -Force | Out-Null
     $expected = @{
@@ -26,12 +27,12 @@ try {
     if ($Test -or $UI) {
         $sandbox = Join-Path $PSScriptRoot ('artifacts/test-' + [guid]::NewGuid())
         New-Item $sandbox -ItemType Directory | Out-Null
-        python scripts/fixtures.py $sandbox
+        python tests/fixtures.py $sandbox
         if ($LASTEXITCODE) { throw 'Test fixture setup failed' }
         $entries = @('Tests')
         if ($UI) { $entries += 'UiRunner' }
         foreach ($entry in $entries) {
-            dotnet publish -c $entry -p:DefineConstants=TEST "-p:StartupObject=Organizer.$entry" -o "artifacts/$entry"
+            dotnet publish $project -c $entry -p:DefineConstants=TEST "-p:StartupObject=Organizer.$entry" -o "artifacts/$entry"
             if ($LASTEXITCODE) { throw 'Test build failed' }
             $report = if ($entry -eq 'Tests') { 'results.txt' } else { 'ui-result.txt' }
             $env:LIVE = '0'
@@ -41,6 +42,6 @@ try {
             if ($proc.ExitCode -or $result[-1] -notin @('ALL OK','PASS')) { throw "$entry failed" }
         }
     }
-    dotnet publish -c Release -p:DefineConstants=RELEASE -p:StartupObject=Organizer.MainWindow -o artifacts/publish
+    dotnet publish $project -c Release -p:DefineConstants=RELEASE -p:StartupObject=Organizer.MainWindow -o artifacts/publish
     if ($LASTEXITCODE) { throw 'Publish failed' }
 } finally { Pop-Location }

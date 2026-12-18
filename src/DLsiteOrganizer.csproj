@@ -13,10 +13,11 @@
   <RepositoryUrl>https://github.com/Shigz007/DLsiteOrganizer</RepositoryUrl>
  </PropertyGroup>
  <ItemGroup>
+  <Compile Include="..\tests\*.cs" />
   <Resource Include="organizer.ico" />
   <Resource Include="avatar.jpg" />
   <EmbeddedResource Include="Languages.txt" LogicalName="Languages.txt" />
-  <EmbeddedResource Include="docs\runtime\*.txt" LogicalName="runtime.%(Filename)%(Extension)" />
-  <EmbeddedResource Include="engine\7z.exe;engine\7z.dll;engine\License.txt" LogicalName="%(Filename)%(Extension)" />
+  <EmbeddedResource Include="..\docs\runtime\*.txt" LogicalName="runtime.%(Filename)%(Extension)" />
+  <EmbeddedResource Include="..\engine\7z.exe;..\engine\7z.dll;..\engine\License.txt" LogicalName="%(Filename)%(Extension)" />
  </ItemGroup>
 </Project>

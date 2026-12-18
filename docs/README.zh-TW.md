@@ -1,6 +1,6 @@
 # DLsite Organizer
 
-[简体中文](README.md) | **繁體中文** | [日本語](README.ja.md) | [English](README.en.md) | [한국어](README.ko.md)
+[简体中文](../README.md) | **繁體中文** | [日本語](README.ja.md) | [English](README.en.md) | [한국어](README.ko.md)
 
 一個自動查詢、解壓縮並還原 DLsite Nest 目錄結構的作品整理工具。
 
@@ -8,7 +8,9 @@
 
 > 這是個人開發的**非官方工具**，與 DLsite 官方沒有隸屬關係。它只整理本地檔案，不會修改 Nest 程式或資料庫。
 
-![主介面](docs/main.zh-TW.png)
+[使用說明](使用说明.zh-TW.md)
+
+![主介面](main.zh-TW.png)
 
 點擊右上角的地球圖示即可切換介面語言（預設跟隨系統，支援简体中文、繁體中文、日本語、English、한국어），選完立即生效。作品名稱、社團名稱與解壓縮路徑本身不會跟著翻譯或更動。
 
@@ -31,7 +33,9 @@
 
 如果只是想查一下作品名稱，在右上角輸入 `RJ01169914` 按 Enter 即可；輸入 `RJ01499436_trial` 還可以預覽遊戲體驗版的預計路徑。直接查詢與拖入檔案共用同一份本地快取。
 
-## 常見問題
+<details>
+
+<summary>常見問題</summary>
 
 * **解壓完後，Nest 裡會顯示「已下載」嗎？**
   不會。Organizer 只還原資料夾結構，不會將下載紀錄寫入 Nest。
@@ -45,7 +49,9 @@
 * **首卷是 EXE 怎麼辦？**
   把 `RJ編號.part1.exe` 與後面的 `.part2.rar` 等分割檔放在一起即可。程式會直接交給 7-Zip 讀取，不會執行 EXE，但仍建議只處理可信來源的檔案。
 
-> 更多細節（缺卷處理、限流機制、快取位置、回收來源檔案等）請參閱 [使用說明](docs/使用说明.zh-TW.md)。點擊標題旁的 ⓘ 可查看 [作者介紹](docs/about.zh-TW.png) 與專案連結。
+</details>
+
+更多細節（缺卷處理、限流機制、快取位置、回收來源檔案等）請參閱 [使用說明](使用说明.zh-TW.md)。點擊標題旁的 ⓘ 可查看 [作者介紹](about.zh-TW.png) 與專案連結。
 
 ## 自行編譯
 
@@ -65,3 +71,7 @@ pwsh -File ./build.ps1 -UI    # 核心測試 + 桌面介面測試（需互動式
 ```
 
 測試腳本會從 libarchive 取得固定版本的 RAR 樣本並驗證雜湊值，全程使用暫存資料夾與模擬資料，不會更動你的本地檔案。GitHub Actions 的 [Windows 建置](https://github.com/Shigz007/DLsiteOrganizer/actions/workflows/windows.yml) 會自動執行核心測試，並在 Artifacts 中提供建置產物。
+
+## 專案目錄
+
+應用程式原始碼在 [src](../src)，測試在 [tests](../tests)，文件和截圖在 [docs](.)。

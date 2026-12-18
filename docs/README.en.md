@@ -1,6 +1,6 @@
 # DLsite Organizer
 
-[简体中文](README.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | **English** | [한국어](README.ko.md)
+[简体中文](../README.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | **English** | [한국어](README.ko.md)
 
 A local utility that looks up DLsite metadata, extracts archives, and recreates the DLsite Nest folder structure.
 
@@ -8,7 +8,9 @@ When downloading via Nest, folders are organized automatically as `Category / Ci
 
 > This is an **unofficial personal project** with no affiliation with DLsite. It only organizes local files and never modifies the Nest application or its database.
 
-![Main Window](docs/main.en.png)
+[User Guide](使用说明.en.md)
+
+![Main Window](main.en.png)
 
 Click the globe icon in the top-right corner to switch UI languages (defaults to your system language; supports 简体中文, 繁體中文, 日本語, English, and 한국어). Changes take effect immediately, while work titles, circle names, and extraction paths remain untouched.
 
@@ -31,7 +33,9 @@ Your Destination/
 
 Just want to look up a title? Enter `RJ01169914` in the top-right search box and press Enter. You can also enter `RJ01499436_trial` to preview the expected path for a game trial. Direct lookups and dropped archives share the same local cache.
 
-## FAQ
+<details>
+
+<summary>FAQ</summary>
 
 * **Will works show up as "Downloaded" in Nest after extraction?**
   No. Organizer only recreates the folder layout and does not write download records into Nest.
@@ -45,7 +49,9 @@ Just want to look up a title? Enter `RJ01169914` in the top-right search box and
 * **What if the first volume is an `.exe`?**
   Place `RJCode.part1.exe` alongside `.part2.rar`, etc. The app passes it directly to 7-Zip to read and never executes the `.exe`, though you should still only process files from trusted sources.
 
-> See the [User Guide](docs/使用说明.en.md) for details on missing volumes, rate limiting, cache location, and moving source files to the Recycle Bin. Click **ⓘ** next to the title to view [About](docs/about.en.png) and project links.
+</details>
+
+See the [User Guide](使用说明.en.md) for details on missing volumes, rate limiting, cache location, and moving source files to the Recycle Bin. Click **ⓘ** next to the title to view [About](about.en.png) and project links.
 
 ## Build from Source
 
@@ -65,3 +71,7 @@ pwsh -File ./build.ps1 -UI    # Core tests + desktop UI tests (requires an inter
 ```
 
 The test script fetches pinned RAR samples from libarchive, verifies their hashes, and runs solely against temporary directories and mock data without touching your library. The [Windows workflow](https://github.com/Shigz007/DLsiteOrganizer/actions/workflows/windows.yml) in GitHub Actions runs the core tests and publishes the binary in its Artifacts.
+
+## Repository layout
+
+App source lives in [src](../src), tests in [tests](../tests), and guides and screenshots in [docs](.).
