@@ -10,8 +10,6 @@ When downloading via Nest, folders are organized automatically as `Category / Ci
 
 > This is an **unofficial personal project** with no affiliation with DLsite. It only organizes local files and never modifies the Nest application or its database.
 
-[User Guide](使用说明.en.md)
-
 ![Main Window](main.en.png)
 
 Click the globe icon in the top-right corner to switch UI languages (defaults to your system language; supports 简体中文, 繁體中文, 日本語, English, and 한국어). Changes take effect immediately, while work titles, circle names, and extraction paths remain untouched.
@@ -53,7 +51,7 @@ Just want to look up a title? Enter `RJ01169914` in the top-right search box and
 
 </details>
 
-Click **ⓘ** next to the title to view [About](about.en.png) and project links.
+See the [User Guide](使用说明.en.md) for details on missing volumes, rate limiting, cache location, and moving source files to the Recycle Bin.
 
 ## Build from Source
 
