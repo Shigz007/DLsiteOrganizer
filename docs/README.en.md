@@ -18,7 +18,7 @@ Click the globe icon in the top-right corner to switch UI languages (defaults to
 
 ## Usage
 
-On Windows 10 / 11 x64, download `DLsiteOrganizer.exe`, place it in any folder, and double-click to run. Both the .NET Desktop Runtime and 7-Zip are bundled in this single executable—no extra installation required.
+On Windows 11 x64 or [a Windows 10 x64 edition supported by .NET 10](https://learn.microsoft.com/dotnet/core/install/windows#supported-versions), download `DLsiteOrganizer.exe`, place it in any folder, and double-click to run. Both the .NET Desktop Runtime and 7-Zip are bundled in this single executable—no extra installation required.
 
 1. Choose your destination folder (remembered on next launch).
 2. Drag in ZIP, RAR, or 7Z files, or drop an entire folder. Keep multi-volume parts in the same directory.
@@ -53,7 +53,7 @@ Just want to look up a title? Enter `RJ01169914` in the top-right search box and
 
 </details>
 
-See the [User Guide](使用说明.en.md) for details on missing volumes, rate limiting, cache location, and moving source files to the Recycle Bin. Click **ⓘ** next to the title to view [About](about.en.png) and project links.
+Click **ⓘ** next to the title to view [About](about.en.png) and project links.
 
 ## Build from Source
 

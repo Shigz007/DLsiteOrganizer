@@ -18,7 +18,7 @@
 
 ## 怎么用
 
-在 Windows 10 / 11 x64 上下载 `DLsiteOrganizer.exe`，放到任意文件夹双击即可运行。.NET 桌面运行时和 7-Zip 都已打包在单文件里，不用额外安装。
+在 Windows 11 x64 或 [.NET 10 支持的 Windows 10 版本](https://learn.microsoft.com/dotnet/core/install/windows#supported-versions)上下载 `DLsiteOrganizer.exe`，放到任意文件夹双击即可运行。.NET 桌面运行时和 7-Zip 都已打包在单文件里，不用额外安装。
 
 1. 选好「解压到」的目录（下次打开会自动记住）。
 2. 拖入 ZIP、RAR、7Z，或者直接拖入整个文件夹；分卷压缩包放在同一目录下即可。
@@ -53,7 +53,7 @@
 
 </details>
 
-更多细节（缺卷处理、限流、缓存位置、回收源文件等）见 [使用说明](docs/使用说明.md)。点击标题旁的 ⓘ 可查看 [作者介绍](docs/about.png) 和项目链接。
+点击标题旁的 ⓘ 可查看 [作者介绍](docs/about.png) 和项目链接。
 
 ## 自己编译
 
