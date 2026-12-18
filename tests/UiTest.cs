@@ -130,6 +130,10 @@ public partial class MainWindow {
                     try{
                         Snap(dialog,"cache");
                         var grid=((StackPanel)dialog.Content).Children.OfType<DataGrid>().Single();
+                        if(grid.CanUserReorderColumns||grid.CanUserResizeColumns||
+                           grid.HorizontalScrollBarVisibility!=ScrollBarVisibility.Disabled||
+                           grid.VerticalScrollBarVisibility!=ScrollBarVisibility.Auto)
+                            throw new Exception("cache columns can move or scroll sideways");
                         var info=(Work)grid.Items[0];
                         foreach(var recycle in new[]{false,true})
                         foreach(var mode in new[]{"enter","escape","close","confirm"}){
@@ -156,6 +160,10 @@ public partial class MainWindow {
                             DependencyObject v=text;
                             while(v is not DataGridCell)v=VisualTreeHelper.GetParent(v);
                             var cell=(DataGridCell)v;
+                            if(text is not TextBlock {TextTrimming:TextTrimming.CharacterEllipsis}||
+                               cell.ToolTip is not ToolTip cacheTip||!Equals(cacheTip.Content,expected[i])||
+                               ToolTipService.GetInitialShowDelay(cell)!=650||ToolTipService.GetBetweenShowDelay(cell)!=0)
+                                throw new Exception("cache hover text mismatch "+i);
                             var menu=cell.ContextMenu!;
                             menu.PlacementTarget=cell;menu.IsOpen=true;
                             await Task.Delay(160);

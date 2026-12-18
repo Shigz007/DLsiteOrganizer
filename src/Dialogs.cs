@@ -110,14 +110,31 @@ public partial class MainWindow {
             new MouseButtonEventHandler((_,e)=>e.Handled=true)));
         grid.CellStyle=style;
     }
+    sealed class CacheTextColumn(Style hint):DataGridTextColumn {
+        protected override FrameworkElement GenerateElement(DataGridCell cell,object dataItem){
+            var text=(TextBlock)base.GenerateElement(cell,dataItem);
+            text.TextTrimming=TextTrimming.CharacterEllipsis;
+            var tip=new ToolTip{Style=hint};
+            tip.SetBinding(ContentControl.ContentProperty,new Binding(nameof(TextBlock.Text)){Source=text});
+            cell.ToolTip=tip;
+            ToolTipService.SetInitialShowDelay(cell,650);
+            ToolTipService.SetBetweenShowDelay(cell,0);
+            ToolTipService.SetShowDuration(cell,25000);
+            return text;
+        }
+    }
     void CacheClick(object sender,RoutedEventArgs e){
         var(d,b)=Form("作品信息缓存",780);
         var count=new TextBlock{FontSize=17,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,0,0,8)};
         b.Children.Add(count);
         var find=Input(b,"按作品编号、作品名称或社团搜索","");
-        var grid=new DataGrid{Height=275,SelectionMode=DataGridSelectionMode.Extended,AutoGenerateColumns=false,Style=(Style)FindResource(typeof(DataGrid))};
+        var grid=new DataGrid{Height=275,SelectionMode=DataGridSelectionMode.Extended,AutoGenerateColumns=false,
+            Style=(Style)FindResource(typeof(DataGrid)),CanUserReorderColumns=false,CanUserResizeColumns=false,
+            HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,VerticalScrollBarVisibility=ScrollBarVisibility.Auto};
         EnableCellCopy(grid,Clipboard.SetText);
-        void Col(string header,string path,double width)=>grid.Columns.Add(new DataGridTextColumn{Header=L.T(header),Binding=new Binding(path),Width=new DataGridLength(width,DataGridLengthUnitType.Star)});
+        var hint=(Style)FindResource("hint");
+        void Col(string header,string path,double width)=>grid.Columns.Add(new CacheTextColumn(hint){
+            Header=L.T(header),Binding=new Binding(path),Width=new DataGridLength(width,DataGridLengthUnitType.Star)});
         Col("编号","Id",1.15);Col("作品名称","Title",1.8);Col("社团","Circle",1.25);Col("分类","Kind",.85);Col("查询时间","LocalTime",1.5);
         b.Children.Add(grid);
         void Fill(){
