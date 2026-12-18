@@ -81,7 +81,7 @@ class Catalog(string dir)
                     Items[w.Id]=w.Kind.Length==0 ? w with {Kind=FolderKind(w.Code)} : w;}
             catch(JsonException){File.Copy(Cache,Cache+"."+Guid.NewGuid()+".bak");}
         }
-        return File.Exists(Settings)? File.ReadAllText(Settings) : Directory.Exists(@"D:\DLsiteNest Library")?@"D:\DLsiteNest Library":"";
+        return File.Exists(Settings) ? File.ReadAllText(Settings) : "";
     }
     static void Save(string file,string text){
         var tmp=file+"."+Guid.NewGuid()+".tmp";

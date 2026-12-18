@@ -31,6 +31,36 @@ class Tests {
             try{Work.Check("a?b");throw new Exception("archive entry validation changed");}
             catch(IOException){Check(true,"strict archive entry validation");}
             Check(movie.Kind=="Movie" && movie.Code=="MOV" && movie.Folder(root)==Path.Combine(root,"Movie","Circle","Title"),"match product and path");
+            var newSettings=Path.Combine(root,"new-settings");
+            var firstRun=new Catalog(newSettings);
+            Check(firstRun.Load()=="","first run requires choosing a destination");
+            firstRun.SetRoot(root);
+            Check(new Catalog(newSettings).Load()==root,"remember an explicitly chosen destination");
+
+            var refreshCatalog=new Catalog(Path.Combine(root,"refresh-catalog"));refreshCatalog.Load();
+            var rowPath=Path.Combine(root,movie.Id+".zip");
+            File.WriteAllText(rowPath,"");
+            var original=movie with {Title="Manual",Circle="Circle",Kind="Edits"};
+            var row=new Row(rowPath){Id=original.Id,Info=original,Source="手动确认",Target=original.Folder(root),Ready=true,State="等待解压"};
+            string previousTarget=row.Target,previousState=row.State;
+            refreshCatalog.TestHandler=()=>new FakeHandler(()=>{},404,null);
+            var outcome=await MainWindow.ResolveRow(row,refreshCatalog,root,true,default);
+            Check(outcome.Contains("404") && row.Info==original && row.Ready && row.Target==previousTarget &&
+                row.Source=="手动确认" && row.State==previousState,"failed refresh keeps manual details and destination");
+            try{
+                await MainWindow.ResolveRow(row,refreshCatalog,root,true,new CancellationToken(true));
+                throw new Exception("expected cancellation");
+            }catch(OperationCanceledException){}
+            Check(row.Info==original && row.Ready && row.Target==previousTarget,"cancelled refresh keeps existing details");
+            var newRow=new Row(rowPath);
+            await MainWindow.ResolveRow(newRow,refreshCatalog,root,false,default);
+            Check(newRow.Info==null && newRow.Id==movie.Id && !newRow.Ready && newRow.State.Contains("404"),
+                "failed first lookup keeps the parsed ID for manual editing");
+            refreshCatalog.Items[movie.Id]=movie;
+            await MainWindow.ResolveRow(row,refreshCatalog,root,false,default);
+            Check(row.Info==movie && row.Target==movie.Folder(root) && row.Source=="本地缓存",
+                "successful lookup updates details and target");
+
             var cacheDir=Directory.CreateDirectory(Path.Combine(root,"old-cache")).FullName;
             File.WriteAllText(Path.Combine(cacheDir,"works.json"),System.Text.Json.JsonSerializer.Serialize(new[]{
                 movie with{Kind=""},movie with{Id="RJ123456",Kind="Custom"}}));

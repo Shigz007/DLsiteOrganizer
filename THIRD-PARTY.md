@@ -1,8 +1,8 @@
 # 第三方组件
 
-## .NET 8 桌面运行时
+## .NET 10 桌面运行时（当前源码）
 
-Windows x64 独立版内置 .NET 和 WPF 运行时。程序中包含 [.NET 许可](docs/runtime/dotnet-license.txt)、[Windows Desktop 许可](docs/runtime/desktop-license.txt)和[第三方声明](docs/runtime/third-party-notices.txt)。
+Windows x64 独立版内置 .NET 和 WPF 运行时。程序中包含 [.NET 许可](docs/runtime/dotnet-license.txt)、[Windows Desktop 许可](docs/runtime/desktop-license.txt)和[第三方声明](docs/runtime/third-party-notices.txt) / [WPF notices](docs/runtime/desktop-third-party-notices.txt)。
 
 ## 7-Zip 26.06 x64
 

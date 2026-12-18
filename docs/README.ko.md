@@ -2,6 +2,8 @@
 
 [简体中文](../README.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [English](README.en.md) | **한국어**
 
+**[Windows 버전 다운로드](https://github.com/Shigz007/DLsiteOrganizer/releases/latest)**
+
 DLsite 작품 정보를 자동으로 조회하고 압축을 풀어 DLsite Nest 폴더 구조를 복원하는 정리 도구입니다.
 
 Nest로 다운로드하면 「카테고리 → 서클명 → 작품명」 순으로 폴더가 자동 생성되지만, 웹에서 직접 받으면 `RJ01169914.zip` 같은 압축 파일만 쌓여 매번 제목을 찾고 폴더를 만들기 번거로워 직접 만들었습니다.
@@ -55,7 +57,9 @@ Windows 10 / 11 x64 환경에서 `DLsiteOrganizer.exe`를 내려받아 원하는
 
 ## 직접 빌드하기
 
-Windows x64, PowerShell 7, .NET 8 SDK를 준비한 뒤 저장소 루트에서 아래 명령을 실행하세요.
+현재 소스 코드는 .NET 10을 사용합니다. 새 빌드가 지원하는 OS는 [Microsoft의 Windows 지원 표](https://learn.microsoft.com/dotnet/core/install/windows#supported-versions)를 참고하세요. 위 다운로드 링크는 공개된 정식 버전입니다.
+
+Windows x64, PowerShell 7, .NET 10 SDK를 준비한 뒤 저장소 루트에서 아래 명령을 실행하세요.
 
 ```powershell
 pwsh -File ./build.ps1

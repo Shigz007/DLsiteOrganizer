@@ -2,6 +2,8 @@
 
 [简体中文](../README.md) | [繁體中文](README.zh-TW.md) | **日本語** | [English](README.en.md) | [한국어](README.ko.md)
 
+**[Windows 版をダウンロード](https://github.com/Shigz007/DLsiteOrganizer/releases/latest)**
+
 DLsite Nest のフォルダ構成を自動で照会・展開・復元する作品整理ツールです。
 
 Nest 経由でダウンロードすれば「カテゴリ → サークル名 → 作品名」のフォルダが自動で作られますが、ブラウザから直接ダウンロードすると `RJ01169914.zip` のような圧縮ファイルが並び、毎回名前を調べてフォルダを作るのが手間だったため、このツールを作りました。
@@ -55,7 +57,9 @@ Windows 10 / 11 x64 環境で `DLsiteOrganizer.exe` をダウンロードし、�
 
 ## 自分でビルドする
 
-Windows x64、PowerShell 7、.NET 8 SDK を用意し、リポジトリのルートで以下を実行します。
+現在のソースコードは .NET 10 を使用しています。新しいビルドの対応 OS は [Microsoft の Windows 対応表](https://learn.microsoft.com/dotnet/core/install/windows#supported-versions) をご確認ください。上部のリンクは公開済みの正式版です。
+
+Windows x64、PowerShell 7、.NET 10 SDK を用意し、リポジトリのルートで以下を実行します。
 
 ```powershell
 pwsh -File ./build.ps1

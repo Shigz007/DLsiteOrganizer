@@ -2,6 +2,8 @@
 
 **简体中文** | [繁體中文](docs/README.zh-TW.md) | [日本語](docs/README.ja.md) | [English](docs/README.en.md) | [한국어](docs/README.ko.md)
 
+**[下载 Windows 版](https://github.com/Shigz007/DLsiteOrganizer/releases/latest)**
+
 一个自动查询、解压并还原 DLsite Nest 目录结构的作品整理工具。
 
 用 Nest 下载时，它会按「分类 → 社团名 → 作品名」把文件夹建好；但自己从网页下载，拿到的往往是一堆像 `RJ01169914.zip` 这样的压缩包，每次都要挨个查名字、建文件夹，挺麻烦的，所以就做了这个小工具。
@@ -55,7 +57,9 @@
 
 ## 自己编译
 
-准备好 Windows x64、PowerShell 7 和 .NET 8 SDK，在仓库根目录执行：
+源代码现使用 .NET 10。新版支持范围请参考 [微软的 Windows 兼容性表](https://learn.microsoft.com/dotnet/core/install/windows#supported-versions)；上方链接指向已发布的正式版。
+
+准备好 Windows x64、PowerShell 7 和 .NET 10 SDK，在仓库根目录执行：
 
 ```powershell
 pwsh -File ./build.ps1

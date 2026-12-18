@@ -2,6 +2,8 @@
 
 [简体中文](../README.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | **English** | [한국어](README.ko.md)
 
+**[Download for Windows](https://github.com/Shigz007/DLsiteOrganizer/releases/latest)**
+
 A local utility that looks up DLsite metadata, extracts archives, and recreates the DLsite Nest folder structure.
 
 When downloading via Nest, folders are organized automatically as `Category / Circle / Work Title`. Downloading manually from the website leaves you with archives like `RJ01169914.zip`, and looking up each title and creating folders by hand quickly gets tedious—so I built this tool.
@@ -55,7 +57,9 @@ See the [User Guide](使用说明.en.md) for details on missing volumes, rate li
 
 ## Build from Source
 
-With Windows x64, PowerShell 7, and the .NET 8 SDK installed, run from the repository root:
+The current source uses .NET 10. For new builds, see [Microsoft’s Windows support table](https://learn.microsoft.com/dotnet/core/install/windows#supported-versions). The link at the top points to the published stable release.
+
+With Windows x64, PowerShell 7, and the .NET 10 SDK installed, run from the repository root:
 
 ```powershell
 pwsh -File ./build.ps1

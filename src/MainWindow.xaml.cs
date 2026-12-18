@@ -94,12 +94,13 @@ public partial class MainWindow:Window {
         if(job==null && e.OriginalSource is DependencyObject obj && ItemsControl.ContainerFromElement(Table,obj) is DataGridRow)
             DismissResult();
     }
-    void Recheck(Row r){
+    void Recheck(Row r)=>Recheck(r,root);
+    static void Recheck(Row r,string destination){
         r.Ready=false;r.Target="";
         if(r.Info==null||r.Done)return;
         try{
             if(string.IsNullOrWhiteSpace(r.Kind)){r.State="分类待确认，请编辑";return;}
-            r.Target=r.Info.Folder(root);
+            r.Target=r.Info.Folder(destination);
             if(!File.Exists(r.FilePath)){r.State="缺少首卷或源文件";return;}
             if(Directory.Exists(r.Target)){r.State="目标已存在，跳过";return;}
             r.State="等待解压";r.Ready=true;
@@ -148,23 +149,37 @@ public partial class MainWindow:Window {
         }
         Progress.Value=0;StatusMessage=db.PauseMessage??$"已添加 {batch.Length} 项，{batch.Count(r=>r.Ready)} 项可解压";
     });
-    async Task Query(Row r,bool refresh,CancellationToken ct){
-        r.State="正在查询…";r.Info=null;r.Source="";r.Target="";r.Ready=false;UpdateView();
+    async Task<string> Query(Row r,bool refresh,CancellationToken ct){
+        if(r.Info==null){r.State="正在查询…";UpdateView();}
+        try{return await ResolveRow(r,db,root,refresh,ct);}
+        finally{UpdateView();}
+    }
+    internal static async Task<string> ResolveRow(Row r,Catalog catalog,string destination,bool refresh,CancellationToken ct){
+        bool hadInfo=r.Info!=null;
+        string? id=null;
         try{
+            ct.ThrowIfCancellationRequested();
             if(!Archive.Supported.IsMatch(r.Name))throw new IOException("不支持该格式");
             if(!File.Exists(r.FilePath))throw new IOException("缺少首卷或源文件");
-            r.Id=Catalog.Number(r.Name);
+            id=Catalog.Number(r.Name);
             bool trial=Archive.IsTrial(r.Name);
             if(!trial && Regex.IsMatch(r.Name,@"(?i)trial|体験版|体验版|(?:^|[_. -])demo\b"))throw new IOException("体验版，需手动确认");
-            bool cached=!refresh&&db.Items.ContainsKey(r.Id);
-            var info=await db.Lookup(r.Id,refresh,ct);
-            r.Info=Archive.ForEdition(info,trial);r.Source=cached?"本地缓存":"官网查询";Recheck(r);
-        }catch(OperationCanceledException){if(r.Info==null)r.State="已取消，可重新查询";throw;}
-        catch(Exception ex){r.State=ex.Message;}
-        UpdateView();
+            bool cached=!refresh&&catalog.Items.ContainsKey(id);
+            var info=await catalog.Lookup(id,refresh,ct);
+            ct.ThrowIfCancellationRequested();
+            r.Id=id;r.Info=Archive.ForEdition(info,trial);r.Source=cached?"本地缓存":"官网查询";
+            Recheck(r,destination);
+            return r.State;
+        }catch(OperationCanceledException){
+            if(!hadInfo)r.State="已取消，可重新查询";
+            throw;
+        }catch(Exception ex){
+            if(!hadInfo){if(id!=null)r.Id=id;r.State=ex.Message;}
+            return ex.Message;
+        }
     }
     void RefreshClick(object sender,RoutedEventArgs e){
-        if(job==null && Selected is Row r && !r.Done)Run(async ct=>{StatusMessage="正在重新查询…";await Query(r,true,ct);StatusMessage=r.State;});
+        if(job==null && Selected is Row r && !r.Done)Run(async ct=>{StatusMessage="正在重新查询…";StatusMessage=await Query(r,true,ct);});
     }
     void RemoveClick(object sender,RoutedEventArgs e){if(job==null&&Selected!=null){rows.Remove(Selected);UpdateView();StatusMessage="已移出队列";}}
     void Shortcuts(object sender,KeyEventArgs e){if(e.Key==Key.Delete&&Table.IsKeyboardFocusWithin)RemoveClick(sender,e);}
