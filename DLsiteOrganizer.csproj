@@ -8,7 +8,7 @@
   <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
   <DebugType>none</DebugType>
-  <ApplicationIcon>organizer.ico</ApplicationIcon><Version>1.6.2</Version>
+  <ApplicationIcon>organizer.ico</ApplicationIcon><Version>1.0.0</Version>
   <Authors>Shigz007</Authors>
   <RepositoryUrl>https://github.com/Shigz007/DLsiteOrganizer</RepositoryUrl>
  </PropertyGroup>

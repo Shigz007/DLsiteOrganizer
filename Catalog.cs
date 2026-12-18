@@ -194,7 +194,7 @@ class Catalog(string dir)
             new HttpClientHandler{Proxy=WebRequest.GetSystemWebProxy(),UseProxy=true,UseCookies=false,
             AutomaticDecompression=DecompressionMethods.All,AllowAutoRedirect=false};
         using var http=new HttpClient(handler){Timeout=TimeSpan.FromSeconds(10),MaxResponseContentBufferSize=8*1024*1024};
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("DLsiteOrganizer/1.2");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd($"DLsiteOrganizer/{typeof(Catalog).Assembly.GetName().Version?.ToString(3)}");
         for(int i=0;;i++){
             token.ThrowIfCancellationRequested();
             try{
