@@ -28,8 +28,8 @@ public partial class MainWindow {
     }
     void CopyLookupPath(object sender,RoutedEventArgs e){
         if(lookupPath.Length==0)return;
-        try{Clipboard.SetText(lookupPath);Status.Text="已复制预计解压路径";}
-        catch(System.Runtime.InteropServices.ExternalException){Status.Text="剪贴板正忙，请重试";}
+        try{Clipboard.SetText(lookupPath);StatusMessage="已复制预计解压路径";}
+        catch(System.Runtime.InteropServices.ExternalException){StatusMessage="剪贴板正忙，请重试。";}
     }
     void UpdateLookup(){
         if(lookupId.Length==0)return;
@@ -54,7 +54,7 @@ public partial class MainWindow {
         }
         LookupPath.Text=lookupPath.Length>0?DisplayPath(lookupPath):info.Title;
         LookupPath.ToolTip=lookupPath.Length>0?lookupPath:info.Title;
-        LookupInfo.Text=string.Join("  ·  ",new[]{info.Id,lookupSource,info.Circle,info.Kind,note}.Where(x=>x.Length>0));
+        LookupInfo.Text=string.Join("  ·  ",new[]{info.Id,L.T(lookupSource),info.Circle,info.Kind,L.T(note)}.Where(x=>x.Length>0));
         CopyPath.IsEnabled=lookupPath.Length>0;
         LookupPanel.Visibility=Visibility.Visible;
         SyncDetails();
@@ -65,7 +65,7 @@ public partial class MainWindow {
         bool trial=Archive.IsTrial(input);
         string id=(trial?input.Split('_')[0]:input).ToUpperInvariant();
         if(!Regex.IsMatch(id,@"^RJ[0-9]{6,9}$")){
-            Status.Text="请输入 RJ 和 6 至 9 位数字，例如 RJ01760920";
+            StatusMessage="请输入 RJ 和 6 至 9 位数字，例如 RJ01169914";
             LookupInput.Focus();LookupInput.SelectAll();return;
         }
         LookupInput.Text=id+(trial?"_trial":"");
@@ -73,15 +73,15 @@ public partial class MainWindow {
         bool cached=db.Items.ContainsKey(id);
         Run(async ct=>{
             Progress.Value=0;Progress.IsIndeterminate=true;
-            Status.Text=$"正在查询 {id}…";
+            StatusMessage=$"正在查询 {id}…";
             try{
                 var work=await db.Lookup(id,force,ct);
                 lookupSource=cached&&!force?"本地缓存":"官网查询";
                 displayed=work;
-                Status.Text=cached&&!force?"已读取本地缓存":"已更新作品缓存";
+                StatusMessage=cached&&!force?"已读取本地缓存":"已更新作品缓存";
             }catch(IOException ex){
                 lookupSource="本地缓存";
-                Status.Text=ex.Message;
+                StatusMessage=ex.Message;
             }finally{Progress.IsIndeterminate=false;}
         });
     }

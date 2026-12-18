@@ -12,7 +12,7 @@ public partial class MainWindow {
         var app=new Application();
         var tmp=Directory.CreateDirectory("ui-"+Guid.NewGuid()).FullName;
         var w=new MainWindow(tmp);
-        void MenuShot(ContextMenu menu,string name){
+        void MenuShot(FrameworkElement menu,string name){
             menu.UpdateLayout();
             var img=new RenderTargetBitmap((int)Math.Ceiling(menu.ActualWidth),(int)Math.Ceiling(menu.ActualHeight),96,96,PixelFormats.Pbgra32);
             img.Render(menu);
@@ -46,6 +46,12 @@ public partial class MainWindow {
                     foreach(var blob in blobs)icon.Write(blob);
                 }
                 Snap(w,"empty");
+                if(L.Selected!="auto"||L.Resolve("fr-FR")!="en"||L.Resolve("zh-HK")!="zh-Hant")throw new Exception("locale fallback");
+                var languages=w.LanguageMenu();languages.IsOpen=true;await Task.Delay(220);
+                MenuShot(languages,"languages");languages.IsOpen=false;
+                var tip=new ToolTip{PlacementTarget=w.About,Content=w.About.ToolTip,IsOpen=true};
+                await Task.Delay(220);MenuShot(tip,"hint");tip.IsOpen=false;
+                w.SetLanguage("zh-Hans");
                 _=w.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,new Action(()=>{
                     var dialog=w.OwnedWindows[0];Snap(dialog,"about");dialog.Close();
                 }));
@@ -98,6 +104,16 @@ public partial class MainWindow {
                 await Task.Delay(200);MenuShot(actions,"queue-menu");actions.IsOpen=false;
                 w.Width=w.MinWidth;w.Height=w.MinHeight;
                 await Task.Delay(180);Snap(w,"compact");
+                var path=w.rows[0].Target;
+                foreach(var code in L.Codes){
+                    w.SetLanguage(code);await Task.Delay(100);
+                    Snap(w,"queue-"+code);
+                    if(w.rows[0].Target!=path||w.rows[0].Title!="清掃員伝説EX"||
+                        !Equals(w.CacheButton.Content,L.T("缓存管理"))||w.rows[0].State!=L.T("等待解压")||
+                        File.ReadAllText(Path.Combine(tmp,"language.txt"))!=code)throw new Exception("language "+code);
+                }
+                w.SetLanguage("en");
+                if(L.T("完成 1 项，跳过或失败 0 项")!="Done: 1 · Skipped or failed: 0")throw new Exception("translation format");
                 if(!w.Details.IsVisible||w.LookupPanel.IsVisible)throw new Exception("expected queue preview");
                 double queueHeight=w.Table.ActualHeight;
                 w.DirectLookup(false);
@@ -115,13 +131,14 @@ public partial class MainWindow {
                         Snap(dialog,"cache");
                         var grid=((StackPanel)dialog.Content).Children.OfType<DataGrid>().Single();
                         var info=(Work)grid.Items[0];
+                        foreach(var recycle in new[]{false,true})
                         foreach(var mode in new[]{"enter","escape","close","confirm"}){
                             bool all=mode is "escape" or "confirm";
-                            var prompt=new CachePrompt(dialog,all,all?[info,info with{Id="RJ123456"}]:[info]);
+                            var prompt=recycle?AppPrompt.Recycle(dialog):new AppPrompt(dialog,all,all?[info,info with{Id="RJ123456"}]:[info]);
                             bool safe=false;
                             prompt.ContentRendered+=(_,_)=>{
                                 safe=prompt.Keep.IsKeyboardFocused && prompt.Keep.IsDefault && !prompt.Delete.IsDefault;
-                                Snap(prompt,all?"prompt-all":"prompt-one");
+                                Snap(prompt,recycle?"recycle":all?"prompt-all":"prompt-one");
                                 if(mode=="close")prompt.Close();
                                 else if(mode=="confirm")prompt.Delete.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                                 else prompt.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
@@ -154,10 +171,26 @@ public partial class MainWindow {
                 }));
                 w.CacheClick(w,new());
                 if(menuFailure!=null)throw menuFailure;
-                _=w.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,new Action(()=>{
-                    var dialog=w.OwnedWindows[0];Snap(dialog,"edit");dialog.Close();
+                _=w.Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,new Action(async ()=>{
+                    var dialog=w.OwnedWindows[0];
+                    try{
+                        Snap(dialog,"edit");
+                        var picker=((StackPanel)dialog.Content).Children.OfType<CategoryPicker>().Single();
+                        picker.Choices.IsDropDownOpen=true;
+                        await Task.Delay(150);
+                        if(picker.Choices.ItemContainerGenerator.ContainerFromIndex(12) is not ComboBoxItem last || !last.IsVisible)
+                            throw new Exception("missing custom choice");
+                        picker.Choices.SelectedIndex=12;
+                        picker.Choices.IsDropDownOpen=false;
+                        picker.Custom.Text="MyCollection";
+                        dialog.UpdateLayout();
+                        Snap(dialog,"edit-custom");
+                        if(!picker.Custom.IsVisible||picker.Value()!="MyCollection")throw new Exception("custom input");
+                    }catch(Exception ex){menuFailure=ex;}
+                    finally{dialog.Close();}
                 }));
                 w.EditClick(w,new());
+                if(menuFailure!=null)throw menuFailure;
                 w.DirectLookup(true);
                 while(w.job!=null)await Task.Delay(100);
                 if(sent!=1||w.db.PauseMessage==null||w.displayed==null||!w.Status.Text.Contains("429"))throw new Exception("429 not handled");

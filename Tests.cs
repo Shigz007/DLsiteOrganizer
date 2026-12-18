@@ -8,6 +8,51 @@ class Tests {
         var root=Directory.CreateDirectory("test-"+Guid.NewGuid()).FullName;
         try{
             var db=new Catalog(root);db.Load();db.SetRoot(root);
+            foreach(var (folder,codes) in new[]{
+                ("Game","ACN QIZ ADV RPG TBL DNV SLN TYP STG PZL ETC"),("Comic","COM MDC MNG SCM WBT"),
+                ("Illust","ICG IST"),("Illust_novel","IN2 INV"),("Novel","NR2 NRE KSV"),
+                ("Movie","MOV"),("Audio","SOU"),("Music","MUS"),("Publication","PBC"),
+                ("Tool","TOL MTR IMT AMT"),("Etc","ET3 ET4 VCM")})
+                Check(codes.Split(' ').All(c=>Catalog.FolderKind(c)==folder && Catalog.FolderKind(c,folder.ToLowerInvariant())==folder),folder);
+            Check(Catalog.FolderKind("SOU","movie")=="" && Catalog.FolderKind("UNK","../bad")=="" &&
+                Catalog.FolderKind("UNK")=="" && Catalog.FolderKind("UNK","comic")=="Comic","category validation");
+            const string sample="""
+                <script id="__NUXT_DATA__">[{"product_id":2,"work_name":4,"maker":5,"work_type":7},
+                {"product_id":3,"work_name":4,"maker":5,"work_type":8},"RJ123456","RJ01769801","Title",
+                {"maker_name":6},"Circle",{"work_type_value":9},{"work_type_value":10,"work_type_category_id":11},
+                "SOU","MOV","movie"]</script>
+                """;
+            var movie=Catalog.Parse("RJ01769801",sample);
+            Check(Work.NestSegment(@" A \/?*:|""__ B. <C> ","_")=="A_B (C)","Nest punctuation");
+            Check(Work.NestSegment("a\t　 b－‒–—―？","_")=="a b-----？","Nest spaces and dashes");
+            Check(new[]{"CON","prn","Aux","clock$","COM0","lpt9","NUL"}.All(n=>Work.NestSegment(n,"_")=="_"+n),"Nest devices");
+            Check((movie with{Title="...",Circle="."}).Folder(root)==Path.Combine(root,"Movie","_",movie.Id),"Nest empty segment fallback");
+            Check((movie with{Title="../a?b",Circle="A/B"}).Folder(root)==Path.Combine(root,"Movie","A_B","_a_b"),"one segment per name");
+            try{Work.Check("a?b");throw new Exception("archive entry validation changed");}
+            catch(IOException){Check(true,"strict archive entry validation");}
+            Check(movie.Kind=="Movie" && movie.Code=="MOV" && movie.Folder(root)==Path.Combine(root,"Movie","Circle","Title"),"match product and path");
+            var cacheDir=Directory.CreateDirectory(Path.Combine(root,"old-cache")).FullName;
+            File.WriteAllText(Path.Combine(cacheDir,"works.json"),System.Text.Json.JsonSerializer.Serialize(new[]{
+                movie with{Kind=""},movie with{Id="RJ123456",Kind="Custom"}}));
+            var old=new Catalog(cacheDir);old.Load();
+            Check((await old.Lookup(movie.Id,false,new CancellationToken(true))).Kind=="Movie" && old.Items["RJ123456"].Kind=="Custom","upgrade blank category offline");
+            if(Environment.GetEnvironmentVariable("NEST_SAMPLES")=="1"){
+                using var json=System.Text.Json.JsonDocument.Parse(File.ReadAllText("nest-types.json"));
+                foreach(var entry in json.RootElement.GetProperty("data").GetProperty("all_work_types").EnumerateArray()){
+                    var code=entry.GetProperty("value").GetString();
+                    var key=entry.GetProperty("category_id").GetString()!;
+                    Check(Catalog.FolderKind(code)==char.ToUpperInvariant(key[0])+key[1..],"official "+code+" "+key);
+                }
+                var video=Catalog.Parse(movie.Id,File.ReadAllText("RJ01769801-sample.html"));
+                Check(video.Kind=="Movie" && video.Circle=="臨終サーカス" && video.Title=="3Dアニメサーシャちゃんがようこそ","RJ01769801 MOV");
+                var game=Catalog.Parse("RJ01760920",File.ReadAllText("RJ01760920-sample.html"));
+                Check(game.Kind=="Game" && game.Title=="清掃員伝説EX" && game.Circle=="三しょく工房","RJ01760920 SLN");
+                var audio=Catalog.Parse("RJ377583",File.ReadAllText("RJ377583-sample.html"));
+                var expected=Path.Combine(root,"Audio","上海飯店",audio.Title.Replace('?','_'));
+                Check(audio.Title.Contains('?') && audio.Folder(root)==expected,"RJ377583 original name and Nest path");
+                await Archive.Extract(Path.GetFullPath("test.zip"),audio,root,null,default);
+                Check(File.Exists(Path.Combine(expected,"engine","License.txt")),"RJ377583 extraction matches preview");
+            }
             var isolated=new Catalog(Path.Combine(root,"limits"));isolated.Load();
             var times=new List<long>();
             isolated.TestHandler=()=>new FakeHandler(()=>times.Add(Environment.TickCount64),404,null);
@@ -40,6 +85,8 @@ class Tests {
                 Check(valid && Directory.Exists(item.Folder(root)),title);
             }
             await Try("test.zip",null,w.Title,true);
+            await Try("test.zip",null,"A?B",true);
+            await Try("test.zip",null,"A:B",false,"目标已存在");
             Check(File.Exists(Path.Combine(root,@"Game\三しょく工房\清掃員伝説EX\engine\License.txt")),"nested structure");
             await Try("test.zip",null,w.Title,false,"目标已存在");
             await Try(Archive.First("split.zip.002"),null,"Split",true);

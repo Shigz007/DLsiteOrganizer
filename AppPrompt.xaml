@@ -1,0 +1,43 @@
+<Window x:Class="Organizer.AppPrompt"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:local="clr-namespace:Organizer" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="DLsite Organizer" Icon="pack://application:,,,/organizer.ico" Width="454" SizeToContent="Height" ResizeMode="NoResize"
+ WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="White"
+ FontFamily="Microsoft YaHei UI" FontSize="14" UseLayoutRounding="True">
+ <Window.Resources><ResourceDictionary Source="Theme.xaml"/></Window.Resources>
+ <StackPanel Margin="24,23,24,20">
+  <DockPanel>
+   <Border Name="Badge" Background="#FDEDEB" CornerRadius="11" Width="42" Height="42" VerticalAlignment="Top" Margin="0,0,14,0">
+    <Viewbox Width="23" Height="23"><Canvas Width="24" Height="24">
+     <Path Name="Glyph" Style="{StaticResource lineIcon}" Stroke="#B73830" Data="{StaticResource trash}"/>
+    </Canvas></Viewbox>
+   </Border>
+   <StackPanel>
+    <TextBlock Name="Question" FontWeight="SemiBold" Foreground="{StaticResource ink}" FontSize="17" TextWrapping="Wrap"/>
+    <TextBlock Name="ItemName" Style="{StaticResource small}" Foreground="{StaticResource accent}" Margin="0,6,0,0" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"/>
+    <TextBox Name="Detail" IsReadOnly="True" TextWrapping="Wrap" TextBlock.LineHeight="21" Margin="0,6,0,0"
+      Padding="0" FontSize="13" Foreground="{StaticResource muted}" MaxHeight="210" VerticalScrollBarVisibility="Auto">
+     <TextBox.Template><ControlTemplate TargetType="TextBox"><ScrollViewer x:Name="PART_ContentHost"/></ControlTemplate></TextBox.Template>
+     <TextBox.ContextMenu>
+      <ContextMenu Style="{StaticResource actionMenu}">
+       <MenuItem Header="{local:Tr '复制'}" Tag="{StaticResource copy}" Style="{StaticResource actionItem}" Command="ApplicationCommands.Copy"
+        CommandTarget="{Binding PlacementTarget,RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+      </ContextMenu>
+     </TextBox.ContextMenu>
+    </TextBox>
+   </StackPanel>
+  </DockPanel>
+  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+   <Button Name="Keep" Content="{local:Tr '取消'}" IsCancel="True" IsDefault="True" MinWidth="84" Margin="0,0,10,0" Click="CancelClick" BorderBrush="{StaticResource accent}" Foreground="{StaticResource accent}"/>
+   <Button Name="Delete" Tag="{StaticResource trash}" MinWidth="98" Click="AcceptClick" Foreground="White" BorderBrush="#B73830">
+    <Button.Style>
+     <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="#B73830"/>
+      <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#962E29"/></Trigger></Style.Triggers>
+     </Style>
+    </Button.Style>
+   </Button>
+   <Button Name="Ok" Content="{local:Tr '确定'}" Style="{StaticResource primary}" MinWidth="84" Visibility="Collapsed" Click="AcceptClick"/>
+  </StackPanel>
+ </StackPanel>
+</Window>

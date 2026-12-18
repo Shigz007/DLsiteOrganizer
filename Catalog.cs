@@ -12,12 +12,31 @@ namespace Organizer;
 record Work(string Id,string Title,string Circle,string Kind,string Code,DateTime Time)
 {
     public string LocalTime => Time.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
+    // Match Nest 2.0.34 SafePathService.Escape and WorkDestinationPath.EscapeSegment.
+    // Only for generated directories, never for entries from an archive.
+    internal static string NestSegment(string name,string fallback){
+        var result=Regex.Replace(name.Trim(),@" ?[\\/?*:|""_]+ ?","_")
+            .Replace(".","").Replace('<','(').Replace('>',')');
+        result=Regex.Replace(result,"[－‒–—―]","-");
+        result=Regex.Replace(result,@"\s+"," ");
+        if(Regex.IsMatch(result,@"^(CON|PRN|AUX|CLOCK\$|NUL|COM\d|LPT\d)$",RegexOptions.IgnoreCase))
+            result="_"+result;
+        result=result.TrimEnd(' ','.');
+        return string.IsNullOrWhiteSpace(result)?fallback:result;
+    }
+    internal string[] DirectoryParts(){
+        var parts=new[]{NestSegment(Kind,"_"),NestSegment(Circle,"_"),NestSegment(Title,Id)};
+        // Missing metadata must still be confirmed before extraction.
+        if(string.IsNullOrWhiteSpace(Kind)||string.IsNullOrWhiteSpace(Circle)||string.IsNullOrWhiteSpace(Title))
+            throw new IOException("名称含非法字符或保留名称，请手动修正");
+        foreach(var part in parts)Check(part);
+        return parts;
+    }
     public string Folder(string root) {
         if(!Path.IsPathFullyQualified(root) || !Directory.Exists(root)) throw new IOException("请先选择已有的目标文件夹");
         if(!Regex.IsMatch(Id,@"^RJ[0-9]{6,9}$")) throw new IOException("编号无效");
         var dest=Path.GetFullPath(root);
-        foreach(var part in new[]{Kind,Circle,Title}){
-            Check(part);
+        foreach(var part in DirectoryParts()){
             dest=Path.Combine(dest,part);
             if(Path.Exists(dest) && (!Directory.Exists(dest) || File.GetAttributes(dest).HasFlag(FileAttributes.ReparsePoint)))
                 throw new IOException("路径中存在同名文件或链接");
@@ -58,7 +77,8 @@ class Catalog(string dir)
         if(File.Exists(PauseFile))DateTimeOffset.TryParse(File.ReadAllText(PauseFile),CultureInfo.InvariantCulture,DateTimeStyles.RoundtripKind,out resume);
         if(File.Exists(Cache)){
             try{foreach(var w in JsonSerializer.Deserialize<Work[]>(File.ReadAllText(Cache))??[])
-                if(w!=null && w.Id!=null && w.Title!=null && w.Circle!=null && w.Kind!=null) Items[w.Id]=w;}
+                if(w!=null && w.Id!=null && w.Title!=null && w.Circle!=null && w.Kind!=null)
+                    Items[w.Id]=w.Kind.Length==0 ? w with {Kind=FolderKind(w.Code)} : w;}
             catch(JsonException){File.Copy(Cache,Cache+"."+Guid.NewGuid()+".bak");}
         }
         return File.Exists(Settings)? File.ReadAllText(Settings) : Directory.Exists(@"D:\DLsiteNest Library")?@"D:\DLsiteNest Library":"";
@@ -76,7 +96,57 @@ class Catalog(string dir)
         foreach(var id in ids)Items.Remove(id);
     }
 
+    // Snapshot of /home/api/native-app/nest/all/work/types. Keep lookups offline for cached works.
+    internal static readonly string[] Categories=["Game","Comic","Illust","Illust_novel","Novel","Movie","Audio","Music","Publication","Tool","Etc"];
+    internal static string FolderKind(string? code,string? category=null){
+        var known=code switch{
+            "ACN" or "QIZ" or "ADV" or "RPG" or "TBL" or "DNV" or "SLN" or "TYP" or "STG" or "PZL" or "ETC"=>"game",
+            "ACT" or "ETC_GAME" or "SHT"=>"game", // legacy pages
+            "COM" or "MDC" or "MNG" or "SCM" or "WBT"=>"comic",
+            "ICG" or "IST"=>"illust",
+            "IN2" or "INV"=>"illust_novel",
+            "NR2" or "NRE" or "KSV"=>"novel",
+            "MOV"=>"movie", "SOU"=>"audio", "MUS"=>"music", "PBC"=>"publication",
+            "TOL" or "MTR" or "IMT" or "AMT"=>"tool",
+            "ET3" or "ET4" or "VCM"=>"etc",
+            _=>""
+        };
+        if(!string.IsNullOrEmpty(category) && known!="" && known!=category)return "";
+        var key=string.IsNullOrEmpty(category)?known:category;
+        return Array.Find(Categories,c=>c.ToLowerInvariant()==key)??"";
+    }
+
+    // Nuxt stores object fields as indices into the same array. Ignore related products.
+    static Work? ParseNuxt(string id,string html){
+        foreach(Match script in Regex.Matches(html,@"<script\b[^>]*\bid=[""']__NUXT_DATA__[""'][^>]*>(.*?)</script>",RegexOptions.Singleline|RegexOptions.IgnoreCase)){
+            try{
+                using var doc=JsonDocument.Parse(script.Groups[1].Value);
+                var data=doc.RootElement;
+                if(data.ValueKind!=JsonValueKind.Array)continue;
+                JsonElement Field(JsonElement obj,string key)=>
+                    obj.ValueKind==JsonValueKind.Object && obj.TryGetProperty(key,out var index) &&
+                    index.ValueKind==JsonValueKind.Number && index.TryGetInt32(out var i) &&
+                    i>=0 && i<data.GetArrayLength()?data[i]:default;
+                string Text(JsonElement obj,string key)=>Field(obj,key) is {ValueKind:JsonValueKind.String} value
+                    ? value.GetString()!.Trim():"";
+                foreach(var product in data.EnumerateArray()){
+                    if(Text(product,"product_id")!=id)continue;
+                    var name=Text(product,"work_name");
+                    var maker=Text(Field(product,"maker"),"maker_name");
+                    var type=Field(product,"work_type");
+                    var code=Text(type,"work_type_value");
+                    var category=Text(type,"work_type_category_id");
+                    if(name=="" || maker=="" || (code=="" && category==""))continue;
+                    var kind=FolderKind(code,category);
+                    return new(id,name,maker,kind,kind==""?"":code,DateTime.UtcNow);
+                }
+            }catch(JsonException){}
+        }
+        return null;
+    }
+
     public static Work Parse(string id,string html){
+        if(ParseNuxt(id,html) is Work current)return current;
         string? name=null,circle=null;
         foreach(Match m in Regex.Matches(html,@"<script\b[^>]*application/ld\+json[^>]*>(.*?)</script>",RegexOptions.Singleline|RegexOptions.IgnoreCase)){
             try{
@@ -102,10 +172,7 @@ class Catalog(string dir)
         if(string.IsNullOrEmpty(name)||string.IsNullOrEmpty(circle))throw new IOException("官网信息不完整或编号不符，请手动核对");
         var section=Regex.Match(html,@"作品形式\s*</dt>(.*?)</dd>",RegexOptions.Singleline).Groups[1].Value;
         var code=Regex.Match(section,@"/work_type/([A-Z0-9]+)/").Groups[1].Value;
-        var kind=code switch{
-            "SLN" or "RPG" or "ADV" or "ACT" or "STG" or "PZL" or "QIZ" or "TBL" or "ETC_GAME" or "ACN" or "SHT" =>"Game",
-            "ICG"=>"Illust", _=>""
-        };
+        var kind=FolderKind(code);
         return new(id,name,circle,kind,code,DateTime.UtcNow);
     }
 
