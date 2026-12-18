@@ -5,8 +5,8 @@ namespace Organizer;
 class NeedPassword:IOException { public NeedPassword():base("需要密码或密码错误"){} }
 
 static class Archive {
-    public static readonly Regex Supported=new(@"\.(?:zip|rar|7z|(?:zip|7z)\.\d{3,}|[rz]\d{2,})$|^RJ[0-9]{6,9}\.part1\.exe$",RegexOptions.IgnoreCase);
-    public static bool IsTrial(string name)=>Regex.IsMatch(name,@"(?i)^RJ[0-9]{6,9}_trial(?:\.zip)?$");
+    public static readonly Regex Supported=new(@"\.(?:zip|rar|7z|(?:zip|7z)\.\d{3,}|[rz]\d{2,})$|^"+WorkId.Pattern+@"\.part1\.exe$",RegexOptions.IgnoreCase);
+    public static bool IsTrial(string name)=>Regex.IsMatch(name,@"(?i)^"+WorkId.Pattern+@"_trial(?:\.zip)?$");
     public static Work ForEdition(Work w,bool trial)=>trial?w with {Kind=w.Kind=="Game"?"TrialGame":""}:w;
     static bool IsSfx(string file)=>file.EndsWith(".part1.exe",StringComparison.OrdinalIgnoreCase)&&Supported.IsMatch(Path.GetFileName(file));
     public static string First(string file){

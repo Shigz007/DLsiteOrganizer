@@ -9,8 +9,8 @@
    <Button DockPanel.Dock="Right" Name="CacheButton" Tag="{StaticResource cache}" Style="{StaticResource quiet}" Content="{local:Tr '缓存管理'}" Click="CacheClick"/>
    <StackPanel DockPanel.Dock="Right" Name="LookupBar" Orientation="Horizontal" Margin="8,0,10,0">
     <Grid Width="202" Height="36">
-     <TextBox Name="LookupInput" FontFamily="Segoe UI, Microsoft YaHei UI" Padding="10,6" VerticalContentAlignment="Center" MaxLength="40" AllowDrop="False" KeyDown="LookupKey" TextChanged="LookupChanged" AutomationProperties.Name="{local:Tr '查询 RJ 编号'}"/>
-     <TextBlock Name="LookupHint" Style="{StaticResource small}" IsHitTestVisible="False" Margin="11,0" Text="{local:Tr '输入 RJ 编号，如 RJ01169914'}"/>
+     <TextBox Name="LookupInput" FontFamily="Segoe UI, Microsoft YaHei UI" Padding="10,6" VerticalContentAlignment="Center" MaxLength="40" AllowDrop="False" KeyDown="LookupKey" TextChanged="LookupChanged" AutomationProperties.Name="{local:Tr '查询作品编号'}"/>
+     <TextBlock Name="LookupHint" Style="{StaticResource small}" IsHitTestVisible="False" Margin="11,0" Text="{local:Tr '输入作品编号，如 RJ01169914 或 VJ014316'}"/>
     </Grid>
     <Button Tag="{StaticResource search}" Margin="7,0,0,0" Content="{local:Tr '查询'}" Click="LookupClick" ToolTip="{local:Tr '优先读取本地缓存，按 Enter 查询'}"/>
    </StackPanel>
@@ -78,7 +78,7 @@
     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
      <Viewbox Width="48" Height="48"><Canvas Width="24" Height="24"><Path Style="{StaticResource lineIcon}" StrokeThickness="1.45" Data="{StaticResource archive}" Stroke="{StaticResource accent}"/></Canvas></Viewbox>
      <TextBlock Text="{local:Tr '拖入压缩包或文件夹'}" HorizontalAlignment="Center" FontSize="17" FontWeight="SemiBold" Margin="0,13,0,7"/>
-     <TextBlock Style="{StaticResource small}" Text="{local:Tr '支持 ZIP、RAR、7Z 及分卷，文件名需包含 RJ 编号'}" HorizontalAlignment="Center"/>
+     <TextBlock Style="{StaticResource small}" Text="{local:Tr '支持 ZIP、RAR、7Z 及分卷，文件名需包含作品编号'}" HorizontalAlignment="Center"/>
     </StackPanel>
    </Grid>
   </Border>

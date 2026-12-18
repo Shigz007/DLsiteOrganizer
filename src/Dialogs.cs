@@ -79,7 +79,7 @@ public partial class MainWindow {
         Btn(b,"应用到当前任务",()=>{
             try{
                 var code=id.Text.Trim().ToUpperInvariant();
-                if(!Regex.IsMatch(code,@"^RJ[0-9]{6,9}$"))throw new IOException("请填写有效的 RJ 编号");
+                if(!WorkId.IsValid(code))throw new IOException("请填写有效的作品编号");
                 var w=new Work(code,title.Text.Trim(),circle.Text.Trim(),kind.Value(),"",DateTime.UtcNow);
                 w.DirectoryParts();
                 r.Id=code;r.Info=w;r.Source="手动确认";Recheck(r);d.DialogResult=true;
@@ -114,7 +114,7 @@ public partial class MainWindow {
         var(d,b)=Form("作品信息缓存",780);
         var count=new TextBlock{FontSize=17,FontWeight=FontWeights.SemiBold,Margin=new Thickness(0,0,0,8)};
         b.Children.Add(count);
-        var find=Input(b,"按 RJ 编号、作品名称或社团搜索","");
+        var find=Input(b,"按作品编号、作品名称或社团搜索","");
         var grid=new DataGrid{Height=275,SelectionMode=DataGridSelectionMode.Extended,AutoGenerateColumns=false,Style=(Style)FindResource(typeof(DataGrid))};
         EnableCellCopy(grid,Clipboard.SetText);
         void Col(string header,string path,double width)=>grid.Columns.Add(new DataGridTextColumn{Header=L.T(header),Binding=new Binding(path),Width=new DataGridLength(width,DataGridLengthUnitType.Star)});

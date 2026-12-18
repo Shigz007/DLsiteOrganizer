@@ -34,7 +34,7 @@ record Work(string Id,string Title,string Circle,string Kind,string Code,DateTim
     }
     public string Folder(string root) {
         if(!Path.IsPathFullyQualified(root) || !Directory.Exists(root)) throw new IOException("请先选择已有的目标文件夹");
-        if(!Regex.IsMatch(Id,@"^RJ[0-9]{6,9}$")) throw new IOException("编号无效");
+        if(!WorkId.IsValid(Id)) throw new IOException("编号无效");
         var dest=Path.GetFullPath(root);
         foreach(var part in DirectoryParts()){
             dest=Path.Combine(dest,part);
@@ -55,12 +55,7 @@ record Work(string Id,string Title,string Circle,string Kind,string Code,DateTim
 class Catalog(string dir)
 {
     public readonly Dictionary<string,Work> Items=new();
-    static readonly Regex IdPattern=new(@"(?<![a-zA-Z0-9])RJ[0-9]{6,9}(?![0-9])",RegexOptions.IgnoreCase);
-    public static string Number(string file){
-        var ids=IdPattern.Matches(Path.GetFileName(file)).Select(m=>m.Value.ToUpperInvariant()).Distinct().ToList();
-        if(ids.Count!=1)throw new IOException(ids.Count==0?"未找到 RJ 编号":"存在多个 RJ 编号");
-        return ids[0];
-    }
+    public static string Number(string file)=>WorkId.FromFilename(file);
     string Cache=>Path.Combine(dir,"works.json");
     string Settings=>Path.Combine(dir,"destination.txt");
     string PauseFile=>Path.Combine(dir,"retry-after.txt");
@@ -177,16 +172,25 @@ class Catalog(string dir)
     }
 
     public async Task<Work> Lookup(string id,bool force,CancellationToken token){
+        if(!WorkId.IsValid(id))throw new IOException("编号无效");
+        id=id.ToUpperInvariant();
         if(!force && Items.TryGetValue(id,out var hit))return hit;
-        if(!Regex.IsMatch(id,@"^RJ[0-9]{6,9}$"))throw new IOException("编号无效");
+        var storefronts=WorkId.Storefronts(id);
+        if(storefronts.Length==0)throw new IOException("旧台站 RT 编号可手动整理，无法在主站自动查询");
         await webGate.WaitAsync(token);
         try{
             if(!force && Items.TryGetValue(id,out hit))return hit;
             if(PauseMessage is string message)throw new IOException(message);
-            return await Fetch(id,token);
+            return await Fetch(id,storefronts,token);
         }finally{webGate.Release();}
     }
-    async Task<Work> Fetch(string id,CancellationToken token){
+    async Task<Work> Fetch(string id,string[] storefronts,CancellationToken token){
+        string WorkPath(string floor)=>$"/{floor}/work/=/product_id/{id}.html";
+        Uri LookupUri(string floor)=>new($"https://www.dlsite.com{WorkPath(floor)}?locale=ja_JP");
+        bool CanFollow(string path)=>new[]{"home","maniax","girls","bl","pro","soft","books","comic","girls-pro"}
+            .Any(floor=>string.Equals(WorkPath(floor),path.TrimEnd('/'),StringComparison.Ordinal));
+        int storefront=0, redirects=0;
+        var url=LookupUri(storefronts[0]);
         using HttpMessageHandler handler=
 #if TEST
             TestHandler?.Invoke()??
@@ -201,7 +205,16 @@ class Catalog(string dir)
                 while(nextRequest>Environment.TickCount64)
                     await Task.Delay((int)Math.Max(1,nextRequest-Environment.TickCount64),token);
                 nextRequest=Environment.TickCount64+2000;
-                using var r=await http.GetAsync($"https://www.dlsite.com/maniax/work/=/product_id/{id}.html?locale=ja_JP",token);
+                using var r=await http.GetAsync(url,token);
+                if(r.StatusCode==HttpStatusCode.NotFound && storefront+1<storefronts.Length){
+                    url=LookupUri(storefronts[++storefront]);redirects=0;i=-1;continue;
+                }
+                if((int)r.StatusCode is 301 or 302 or 303 or 307 or 308 &&
+                   redirects<2 && r.Headers.Location is Uri location && Uri.TryCreate(url,location,out var target) &&
+                   target.Scheme=="https" && target.Host=="www.dlsite.com" && target.IsDefaultPort &&
+                   target.UserInfo=="" && CanFollow(target.AbsolutePath)){
+                    url=target;redirects++;i=-1;continue;
+                }
                 if((int)r.StatusCode is 429 or 403 or 503){
                     var now=DateTimeOffset.UtcNow;
                     var retry=r.Headers.RetryAfter;

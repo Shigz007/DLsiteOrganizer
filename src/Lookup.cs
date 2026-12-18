@@ -64,8 +64,8 @@ public partial class MainWindow {
         string input=LookupInput.Text.Trim();
         bool trial=Archive.IsTrial(input);
         string id=(trial?input.Split('_')[0]:input).ToUpperInvariant();
-        if(!Regex.IsMatch(id,@"^RJ[0-9]{6,9}$")){
-            StatusMessage="请输入 RJ 和 6 至 9 位数字，例如 RJ01169914";
+        if(!WorkId.IsValid(id)){
+            StatusMessage="请输入作品编号，例如 RJ01169914 或 VJ014316";
             LookupInput.Focus();LookupInput.SelectAll();return;
         }
         LookupInput.Text=id+(trial?"_trial":"");

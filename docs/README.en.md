@@ -33,6 +33,8 @@ Your Destination/
 
 Just want to look up a title? Enter `RJ01169914` in the top-right search box and press Enter. You can also enter `RJ01499436_trial` to preview the expected path for a game trial. Direct lookups and dropped archives share the same local cache.
 
+Recognized prefixes: RJ, VJ, BJ, RE, and legacy RT. RT is for manual organization only. Delisted or non-public works may also need manual details.
+
 <details>
 
 <summary>FAQ</summary>
@@ -45,9 +47,9 @@ Just want to look up a title? Enter `RJ01169914` in the top-right search box and
 * **What if the title contains a question mark?**
   Extract as usual. Half-width `?` characters are automatically replaced with `_` when creating folders, matching Nest's naming rules. The cache keeps the original title, and you can preview the final path beforehand.
 * **Does it run in the background or upload files?**
-  No. Closing the window exits the app completely, with no folder watching. Metadata lookups use your system proxy and only request public work pages by RJ code (offline when cached)—no account login is needed, and no archives are uploaded.
+  No. Closing the window exits the app completely, with no folder watching. Metadata lookups use your system proxy and only request public work pages by work ID (offline when cached)—no account login is needed, and no archives are uploaded.
 * **What if the first volume is an `.exe`?**
-  Place `RJCode.part1.exe` alongside `.part2.rar`, etc. The app passes it directly to 7-Zip to read and never executes the `.exe`, though you should still only process files from trusted sources.
+  Place `WorkID.part1.exe` alongside `.part2.rar`, etc. The app passes it directly to 7-Zip to read and never executes the `.exe`, though you should still only process files from trusted sources.
 
 </details>
 

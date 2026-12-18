@@ -23,6 +23,30 @@ class Tests {
                 "SOU","MOV","movie"]</script>
                 """;
             var movie=Catalog.Parse("RJ01769801",sample);
+            foreach(var idCase in new[]{"RJ01169914","VJ014316","BJ000001","RE000001","RT000001"}){
+                Check(Catalog.Number("DLsite_"+idCase.ToLowerInvariant()+".zip")==idCase &&
+                    (movie with{Id=idCase}).Folder(root)==movie.Folder(root),"recognize and organize "+idCase);
+            }
+            foreach(var file in new[]{"RG123456.zip","VG123456.zip","BG123456.zip","XVJ014316.zip","VJ0143169876.zip","VJ014316_BJ000001.rar"}){
+                try{Catalog.Number(file);throw new Exception("incorrect match: "+file);}
+                catch(IOException){Check(true,"reject non-work or ambiguous filename "+file);}
+            }
+            Check(Archive.IsTrial("vj014316_trial.zip") && Archive.Supported.IsMatch("VJ014316.part1.exe") &&
+                !Archive.Supported.IsMatch("VG014316.part1.exe"),"trial and known split archive naming");
+            foreach(var (idCase,first,next) in new[]{("VJ014316","pro","soft"),("BJ000001","books","comic"),("RE000001","maniax","")}){
+                var stub=new Catalog(Path.Combine(root,idCase));stub.Load();
+                var handler=new WorkIdHandler(sample.Replace("RJ01769801",idCase),next!="");
+                stub.TestHandler=()=>handler;
+                var result=await stub.Lookup(idCase.ToLowerInvariant(),false,default);
+                Check(result.Id==idCase && handler.Paths.SequenceEqual((next==""?new[]{first}:new[]{first,next})
+                    .Select(f=>$"/{f}/work/=/product_id/{idCase}.html")),"look up and route "+idCase);
+                Check(await stub.Lookup(idCase,false,new CancellationToken(true))==result &&
+                    handler.Paths.Count==(next==""?1:2),"reuse cache "+idCase);
+            }
+            var rt=new Catalog(Path.Combine(root,"legacy"));rt.Load();
+            rt.TestHandler=()=>throw new Exception("retired RT storefront must not be queried");
+            try{await rt.Lookup("RT000001",false,default);throw new Exception("expected manual setup");}
+            catch(IOException ex){Check(ex.Message.Contains("RT"),"legacy RT remains available for manual organization");}
             Check(Work.NestSegment(@" A \/?*:|""__ B. <C> ","_")=="A_B (C)","Nest punctuation");
             Check(Work.NestSegment("a\t　 b－‒–—―？","_")=="a b-----？","Nest spaces and dashes");
             Check(new[]{"CON","prn","Aux","clock$","COM0","lpt9","NUL"}.All(n=>Work.NestSegment(n,"_")=="_"+n),"Nest devices");
@@ -146,6 +170,16 @@ class Tests {
             log.WriteLine("ALL OK");return 0;
         }catch(Exception ex){log.WriteLine(ex);return 1;}
         finally{Archive.Cleanup();}
+    }
+}
+
+sealed class WorkIdHandler(string page,bool missFirst):System.Net.Http.HttpMessageHandler {
+    public readonly List<string> Paths=new();
+    protected override Task<System.Net.Http.HttpResponseMessage> SendAsync(System.Net.Http.HttpRequestMessage request,CancellationToken token){
+        Paths.Add(request.RequestUri!.AbsolutePath);
+        return Task.FromResult(missFirst && Paths.Count==1
+            ? new System.Net.Http.HttpResponseMessage(System.Net.HttpStatusCode.NotFound)
+            : new System.Net.Http.HttpResponseMessage(System.Net.HttpStatusCode.OK){Content=new System.Net.Http.StringContent(page)});
     }
 }
 #endif

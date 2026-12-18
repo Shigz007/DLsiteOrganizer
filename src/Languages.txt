@@ -1,8 +1,8 @@
 语言|Language|言語|언어|語言
 跟随系统|System default|システム設定に従う|시스템 설정 사용|跟隨系統
 缓存管理|Cache|キャッシュ|캐시 관리|快取管理
-查询 RJ 编号|Look up RJ ID|RJ 番号を検索|RJ 번호 검색|查詢 RJ 編號
-输入 RJ 编号，如 RJ01169914|RJ ID, e.g. RJ01169914|RJ 番号（例 RJ01169914）|RJ 번호 예시 RJ01169914|輸入 RJ 編號，如 RJ01169914
+查询作品编号|Look up work ID|作品番号を検索|작품 번호 검색|查詢作品編號
+输入作品编号，如 RJ01169914 或 VJ014316|Work ID, e.g. RJ01169914 or VJ014316|作品番号（例：RJ01169914 または VJ014316）|작품 번호 예시: RJ01169914 또는 VJ014316|輸入作品編號，如 RJ01169914 或 VJ014316
 查询|Search|検索|검색|查詢
 优先读取本地缓存，按 Enter 查询|Press Enter to search. Cached results are used first.|Enter で検索。キャッシュを優先します。|Enter로 검색합니다. 캐시를 먼저 확인합니다.|按 Enter 查詢，優先使用快取
 关于软件与作者|About the app and author|アプリと作者について|앱 및 제작자 정보|關於軟體與作者
@@ -25,13 +25,13 @@
 分类|Category|分類|분류|分類
 状态|Status|状態|상태|狀態
 拖入压缩包或文件夹|Drop archives or folders here|圧縮ファイルやフォルダーをドロップ|압축 파일이나 폴더를 끌어다 놓으세요|拖入壓縮檔或資料夾
-支持 ZIP、RAR、7Z 及分卷，文件名需包含 RJ 编号|ZIP, RAR, 7Z and split archives · Include the RJ ID in the filename|ZIP・RAR・7Z・分割ファイル対応。ファイル名に RJ 番号が必要です。|ZIP, RAR, 7Z 및 분할 압축 지원 · 파일명에 RJ 번호가 필요합니다|支援 ZIP、RAR、7Z 及分割檔，檔名須包含 RJ 編號
+支持 ZIP、RAR、7Z 及分卷，文件名需包含作品编号|ZIP, RAR, 7Z and split archives · Include the work ID in the filename|ZIP・RAR・7Z・分割ファイル対応。ファイル名に作品番号が必要です。|ZIP, RAR, 7Z 및 분할 압축 지원 · 파일명에 작품 번호가 필요합니다|支援 ZIP、RAR、7Z 及分割檔，檔名須包含作品編號
 编辑信息|Edit details|情報を編集|정보 편집|編輯資訊
 开始解压|Extract|展開する|압축 풀기|開始解壓縮
 取消|Cancel|キャンセル|취소|取消
 解压成功后回收单卷源文件|Recycle single archives after extraction|展開後に単一の圧縮ファイルをゴミ箱へ|압축 해제 후 단일 원본을 휴지통으로 이동|解壓成功後將單一原檔移至資源回收筒
 默认保留源文件，分卷始终保留。|Originals are kept by default. Split archives are always kept.|既定では元ファイルを残します。分割ファイルは常に残します。|기본적으로 원본을 보관합니다. 분할 파일은 항상 보관합니다.|預設保留原檔，分割檔一律保留。
-首次查询会向 DLsite 发送作品编号|The first lookup sends the RJ ID to DLsite|初回検索時に作品番号を DLsite に送信します|첫 검색 시 DLsite에 작품 번호를 전송합니다|首次查詢會向 DLsite 傳送作品編號
+首次查询会向 DLsite 发送作品编号|The first lookup sends the work ID to DLsite|初回検索時に作品番号を DLsite に送信します|첫 검색 시 DLsite에 작품 번호를 전송합니다|首次查詢會向 DLsite 傳送作品編號
 剪切|Cut|切り取り|잘라내기|剪下
 复制|Copy|コピー|복사|複製
 粘贴|Paste|貼り付け|붙여넣기|貼上
@@ -48,15 +48,15 @@
 在 GitHub 打开项目仓库|Open the repository on GitHub|GitHub のリポジトリを開く|GitHub에서 저장소 열기|在 GitHub 開啟專案儲存庫
 用 DLsite Nest 下载时，作品会自动按分类、社团和作品名整理好。自己下载的压缩包却通常只有 RJ 编号，所以做了这个小工具，尽可能还原 Nest 的解压路径。|DLsite Nest sorts downloads by category, circle and title. When I download archives myself, I usually get just an RJ ID. I made this tool to recreate Nest’s folder layout as closely as possible.|DLsite Nest は作品を分類・サークル・作品名ごとに整理してくれます。自分でダウンロードするとファイル名が RJ 番号だけのことが多いので、Nest のフォルダー構成をできるだけ再現するツールを作りました。|DLsite Nest는 작품을 분류, 서클, 작품명 순으로 정리해 줍니다. 직접 받은 파일에는 RJ 번호만 있는 경우가 많아 Nest의 폴더 구조를 최대한 재현하는 도구를 만들었습니다.|用 DLsite Nest 下載時，作品會自動按分類、社團和作品名稱整理好。自己下載的壓縮檔卻通常只有 RJ 編號，所以做了這個小工具，盡可能還原 Nest 的解壓路徑。
 作品信息缓存|Metadata cache|作品情報のキャッシュ|작품 정보 캐시|作品資訊快取
-按 RJ 编号、作品名称或社团搜索|Search by RJ ID, title or circle|RJ 番号・作品名・サークルで検索|RJ 번호, 작품명 또는 서클 검색|依 RJ 編號、作品名稱或社團搜尋
-编号|RJ ID|番号|번호|編號
+按作品编号、作品名称或社团搜索|Search by work ID, title or circle|作品番号・作品名・サークルで検索|작품 번호, 작품명 또는 서클 검색|依作品編號、作品名稱或社團搜尋
+编号|ID|番号|번호|編號
 查询时间|Last lookup|取得日時|조회 시각|查詢時間
 已缓存 {0} 个作品|Cached works: {0}|キャッシュ済み：{0} 件|캐시된 작품 {0}개|已快取 {0} 個作品
 7-Zip 许可|7-Zip license|7-Zip ライセンス|7-Zip 라이선스|7-Zip 授權
 完成|Done|完了|완료|完成
 剪贴板正忙，请重试。|Clipboard busy. Try again.|クリップボードが使用中です。もう一度お試しください。|클립보드 사용 중입니다. 다시 시도하세요.|剪貼簿忙碌中，請重試。
 修改仅用于当前任务，不写入缓存。|Changes apply to this task only and won't affect the cache.|変更はこのタスクのみに適用され、キャッシュには保存されません。|이 작업에만 적용되며 캐시에 저장되지 않습니다.|修改僅適用於目前工作，不會寫入快取。
-作品编号|RJ ID|作品番号|작품 번호|作品編號
+作品编号|Work ID|作品番号|작품 번호|作品編號
 社团名称|Circle name|サークル名|서클 이름|社團名稱
 分类文件夹|Category folder|分類フォルダー|분류 폴더|分類資料夾
 自定义|Custom|カスタム|사용자 지정|自訂
@@ -64,7 +64,7 @@
 请输入自定义文件夹名称|Enter a custom folder name|フォルダー名を入力してください|폴더 이름을 입력하세요|請輸入自訂資料夾名稱
 应用到当前任务|Apply to this task|このタスクに適用|현재 작업에 적용|套用至目前工作
 手动确认|Manual|手動設定|수동 설정|手動確認
-请填写有效的 RJ 编号|Enter a valid RJ ID|正しい RJ 番号を入力してください|유효한 RJ 번호를 입력하세요|請輸入有效的 RJ 編號
+请填写有效的作品编号|Enter a valid work ID|正しい作品番号を入力してください|유효한 작품 번호를 입력하세요|請輸入有效的作品編號
 加密压缩包|Encrypted archive|暗号化ファイル|암호화된 압축 파일|加密壓縮檔
 继续解压|Continue|展開を続ける|계속 풀기|繼續解壓縮
 密码错误，请重试。|Incorrect password. Try again.|パスワードが違います。再入力してください。|비밀번호가 틀렸습니다. 다시 시도하세요.|密碼錯誤，請重試。
@@ -76,7 +76,7 @@
 分类待确认|Check category|分類を確認|분류 확인 필요|分類待確認
 目录已存在|Folder already exists|フォルダーが既にあります|폴더가 이미 있습니다|資料夾已存在
 选择目录后可预览路径|Choose a folder to preview the path|保存先を選ぶとパスが表示されます|폴더를 선택하면 경로가 표시됩니다|選擇資料夾後可預覽路徑
-请输入 RJ 和 6 至 9 位数字，例如 RJ01169914|Enter RJ and 6–9 digits, e.g. RJ01169914|RJ と 6～9 桁の数字を入力（例：RJ01169914）|RJ와 숫자 6~9자리를 입력하세요 (예: RJ01169914)|請輸入 RJ 和 6 至 9 位數字，例如 RJ01169914
+请输入作品编号，例如 RJ01169914 或 VJ014316|Enter a work ID, e.g. RJ01169914 or VJ014316|作品番号を入力（例：RJ01169914 または VJ014316）|작품 번호를 입력하세요 (예: RJ01169914 또는 VJ014316)|請輸入作品編號，例如 RJ01169914 或 VJ014316
 已读取本地缓存|Loaded from cache|キャッシュから読み込みました|캐시에서 불러왔습니다|已讀取本機快取
 已复制预计解压路径|Path copied|パスをコピーしました|경로를 복사했습니다|已複製預計解壓路徑
 已更新作品缓存|Cache updated|キャッシュを更新しました|캐시를 업데이트했습니다|已更新作品快取
@@ -125,8 +125,8 @@
 正在重新查询…|Refreshing…|再検索中…|다시 검색 중…|正在重新查詢…
 解压成功后将请求 Windows 回收单卷压缩包，分卷保留。若系统提示永久删除，请选择取消。继续吗？|Move single archives to the Recycle Bin after extraction? Split archives are kept. Cancel if Windows offers permanent deletion.|展開後に単一の圧縮ファイルをゴミ箱に移しますか？分割ファイルは残ります。完全削除を求められたらキャンセルしてください。|압축 해제 후 단일 원본을 휴지통으로 보낼까요? 분할 파일은 유지됩니다. 영구 삭제 안내가 나오면 취소하세요.|解壓成功後將單一壓縮檔移至資源回收筒，保留分割檔。若系統提示永久刪除，請選取消。繼續嗎？
 编号无效|Invalid ID|無効な番号|잘못된 번호|編號無效
-存在多个 RJ 编号|Multiple RJ IDs|RJ 番号が複数あります|RJ 번호가 여러 개입니다|有多個 RJ 編號
-未找到 RJ 编号|No RJ ID found|RJ 番号がありません|RJ 번호 없음|找不到 RJ 編號
+存在多个作品编号|Multiple work IDs found|作品番号が複数あります|작품 번호가 여러 개입니다|有多個作品編號
+未找到作品编号|No work ID found|作品番号が見つかりません|작품 번호가 없습니다|找不到作品編號
 请先选择已有的目标文件夹|Select an existing destination|既存のフォルダーを選択してください|기존 대상 폴더를 선택하세요|請先選擇現有的目標資料夾
 路径中存在同名文件或链接|Conflicting file or link in path|同名のファイルまたはリンクがあります|경로에 같은 이름의 파일 또는 링크가 있습니다|路徑中有同名檔案或連結
 名称含非法字符或保留名称，请手动修正|Edit invalid or reserved names|使用できない名前を修正してください|잘못된 이름을 수정하세요|名稱無效或為保留名稱，請修正
@@ -153,3 +153,4 @@
 无法安全解析压缩包清单|Cannot safely read the archive list|一覧を安全に読み取れません|파일 목록을 안전하게 읽을 수 없습니다|無法安全解析壓縮檔清單
 压缩包中没有文件|Empty archive|ファイルがありません|빈 압축 파일|壓縮檔內沒有檔案
 展开体积异常，已停止|Unusual unpacked size. Stopped.|展開サイズ異常のため停止しました|압축 해제 크기 이상으로 중단|解壓大小異常，已停止
+旧台站 RT 编号可手动整理，无法在主站自动查询|Legacy RT IDs can be organized manually but are not searchable on the main site|旧台湾版の RT 番号は手動で整理できますが、本サイトでは自動検索できません|구 대만 사이트의 RT 번호는 수동으로 정리할 수 있지만 현재 사이트에서 자동 검색할 수 없습니다|舊台站 RT 編號可手動整理，無法在主站自動查詢
